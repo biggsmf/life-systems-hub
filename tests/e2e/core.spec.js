@@ -87,3 +87,31 @@ test("app shell remains available after going offline", async ({ page, context }
   await expect(page.locator("#view")).toContainText("Change the system");
   await context.setOffline(false);
 });
+
+test("validated JSON backup can be restored", async ({ page }) => {
+  page.on("dialog", dialog => dialog.accept());
+  await page.goto("/#settings");
+  const backup = {
+    app: "LIFE SYSTEMS",
+    data: {
+      version: 1,
+      profile: { name: "Restored", theme: "dark", onboarded: true },
+      lessons: {},
+      problems: [],
+      maps: [],
+      projects: [],
+      measurements: [],
+      reviews: [],
+      protocol: {},
+      createdAt: new Date().toISOString()
+    }
+  };
+  await page.locator("#importFile").setInputFiles({
+    name: "life-systems-test-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(backup))
+  });
+  await expect(page.getByRole("status")).toContainText("Backup restored");
+  await page.goto("/#assessment");
+  await expect(page.getByText("Nothing recorded yet")).toBeVisible();
+});
