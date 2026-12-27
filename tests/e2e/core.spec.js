@@ -14,6 +14,7 @@ test("academy completion persists after reload", async ({ page }) => {
   await expect(page.locator(".lesson-card")).toHaveCount(20);
   await page.locator(".lesson-card").first().click();
   await page.getByRole("button",{name:"Mark complete"}).click();
+  await expect(page.getByRole("status")).toContainText("Lesson completed.");
   await page.reload();
   await page.goto("/#academy");
   await expect(page.locator(".lesson-card").first()).toContainText("Complete");
@@ -25,6 +26,7 @@ test("assessment, map SVG, experiment, and measurement workflows save", async ({
   await page.locator("#problemForm input[name=title]").fill("Evening work spills into rest");
   await page.locator("#problemForm textarea[name=description]").fill("Three evenings this week.");
   await page.getByRole("button",{name:"Save situation"}).click();
+  await expect(page.getByRole("status")).toContainText("Saved to this device.");
   await expect(page.getByText("Evening work spills into rest")).toBeVisible();
 
   await page.goto("/#maps");
@@ -33,6 +35,7 @@ test("assessment, map SVG, experiment, and measurement workflows save", async ({
   await page.locator("#mapForm textarea[name=nodes]").fill("Available time\nEnergy");
   await page.locator("#mapForm textarea[name=links]").fill("Available time -> Energy: more rest may raise energy");
   await page.getByRole("button",{name:"Save map"}).click();
+  await expect(page.getByRole("status")).toContainText("Saved to this device.");
   await page.getByRole("button",{name:"Open"}).click();
   await expect(page.locator("svg[aria-label^='System map']")).toBeVisible();
 
@@ -42,14 +45,17 @@ test("assessment, map SVG, experiment, and measurement workflows save", async ({
   await page.locator("#projectForm textarea[name=hypothesis]").fill("If I protect a short break, then evening energy may improve.");
   await page.locator("#projectForm textarea[name=intervention]").fill("Take a 20-minute walk after work.");
   await page.getByRole("button",{name:"Save experiment"}).click();
+  await expect(page.getByRole("status")).toContainText("Saved to this device.");
   await expect(page.getByText("Protect one recovery block")).toBeVisible();
   await page.getByRole("button",{name:"Log action"}).click();
   await page.locator("#actionForm textarea[name=action]").fill("Completed the planned recovery walk.");
   await page.getByRole("button",{name:"Save action"}).click();
+  await expect(page.getByRole("status")).toContainText("Saved to this device.");
   await page.getByRole("button",{name:"Review evidence"}).click();
   await page.locator("#reviewForm textarea[name=outcome]").fill("Energy felt steadier on two evenings.");
   await page.locator("#reviewForm textarea[name=learning]").fill("Keep the test small and repeat for another week.");
   await page.getByRole("button",{name:"Save review"}).click();
+  await expect(page.getByRole("status")).toContainText("Saved to this device.");
 
   await page.goto("/#measurements");
   await page.getByRole("button",{name:/Log measurement/}).click();
@@ -57,6 +63,7 @@ test("assessment, map SVG, experiment, and measurement workflows save", async ({
   await page.locator("#measurementForm input[name=value]").fill("6");
   await page.locator("#measurementForm input[name=unit]").fill("out of 10");
   await page.getByRole("button",{name:"Save measurement"}).click();
+  await expect(page.getByRole("status")).toContainText("Saved to this device.");
   await expect(page.getByText("Energy",{exact:true})).toBeVisible();
   await expect(page.locator('svg[aria-label^="Trend for"]')).toBeVisible();
   await expect(page.getByText("Review history")).toBeVisible();
@@ -133,6 +140,7 @@ test("one-page capstone protocol can be saved and reloaded", async ({ page }) =>
   await page.locator("#protocolForm textarea[name=leverage]").fill("Change the work shutdown rule and protect recovery time.");
   await page.locator("#protocolForm input[name=evidence]").fill("Evening energy rating, 1–10");
   await page.getByRole("button",{name:"Save one-page protocol"}).click();
+  await expect(page.getByRole("status")).toContainText("Saved to this device.");
   await page.reload();
   await page.goto("/#academy");
   await expect(page.locator("#protocolForm textarea[name=stock]")).toHaveValue("Available energy is depleted by late work.");
