@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
   const welcome = page.getByRole("dialog");
   if (await welcome.isVisible().catch(()=>false)) {
     await page.getByRole("button",{name:"Let's begin"}).click();
+    await expect(page.getByRole("status")).toContainText("Welcome to LIFE SYSTEMS.");
   }
 });
 
