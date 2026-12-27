@@ -54,3 +54,9 @@ test("CSP blocks remote scripts, fonts, and arbitrary connections", () => {
   assert.match(html, /script-src 'self'/);
   assert.match(html, /connect-src 'self'/);
 });
+
+test("systems map renders connected variables in an interactive SVG", () => {
+  assert.ok(app.includes("<svg viewBox"));
+  assert.ok(app.includes("data-map-node"));
+  assert.ok(app.includes("marker-end"));
+});
