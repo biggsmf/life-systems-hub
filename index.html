@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a2b">
+  <meta name="description" content="A private, offline-first workspace for learning systems thinking and running life experiments.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>LIFE SYSTEMS — Design change that lasts</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#dashboard" aria-label="Life Systems home"><span class="brand-mark">L</span><span><b>LIFE</b><small>SYSTEMS</small></span></a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="#dashboard" data-nav="dashboard"><span>◫</span> Overview</a>
+        <a href="#academy" data-nav="academy"><span>▤</span> Academy <i>20</i></a>
+        <a href="#assessment" data-nav="assessment"><span>◎</span> Life assessment</a>
+        <a href="#maps" data-nav="maps"><span>⌘</span> Map studio</a>
+        <a href="#projects" data-nav="projects"><span>↗</span> Experiments</a>
+        <a href="#measurements" data-nav="measurements"><span>⌁</span> Measurements</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-dot"></span><div><b>Your space is private</b><small>Data stays on this device.</small></div></div>
+        <a href="#settings" data-nav="settings"><span>⚙</span> Settings & backup</a>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+        <div class="crumb"><span>PERSONAL SYSTEMS LAB</span><b id="pageCrumb">Overview</b></div>
+        <div class="top-actions"><span class="offline-pill"><i></i> Local-first</span><button class="avatar" id="profileButton" aria-label="Profile">LS</button></div>
+      </header>
+      <div id="view" class="view" tabindex="-1"></div>
+      <footer class="mobile-nav" aria-label="Mobile navigation">
+        <a href="#dashboard" data-nav="dashboard"><span>◫</span>Home</a>
+        <a href="#academy" data-nav="academy"><span>▤</span>Learn</a>
+        <a href="#maps" data-nav="maps"><span>⌘</span>Map</a>
+        <a href="#projects" data-nav="projects"><span>↗</span>Test</a>
+        <a href="#measurements" data-nav="measurements"><span>⌁</span>Track</a>
+      </footer>
+    </main>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input id="importFile" type="file" accept="application/json,.json" hidden>
+  <script src="./app.js" defer></script>
+</body>
+</html>

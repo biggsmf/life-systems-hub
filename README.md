@@ -2,26 +2,29 @@
 
 An Android-first, offline-first personal systems-thinking and life-experiment platform.
 
-## Product principles
-- Local-first: personal records stay on this device unless the user explicitly exports or shares them.
-- Offline-capable: core learning, mapping, tracking, reviews, and backups work without an internet connection.
-- Evidence-aware: distinguish observations, hypotheses, measurements, and established systems concepts.
-- Experiment-led: make small interventions, measure actions and outcomes separately, account for delays, and adapt.
-- No streak pressure, hidden analytics, or required AI subscription.
+## Current development build
+The first functional application shell is on `develop/life-systems-v0.1`. It includes the dashboard, 20-lesson academy, recurring-situation assessment, map builder, experiment workflow, measurements, local backup/restore, theme settings, and service-worker caching.
 
-## Planned application
-- Dashboard and onboarding
-- Academy with 20 interactive systems-thinking lessons
-- Life assessment and personal systems maps
-- Transformation projects and experiment tracking
-- Measurements, trends, delayed reviews, and history
-- JSON/CSV export, backup/restore, and installable PWA
+## Run locally
+Serve this folder over HTTP (for example with any static file server), then open the address in Chrome. Service workers and PWA installation require a secure context (HTTPS or localhost). Opening `index.html` directly with a `file://` URL will not enable offline installation.
 
-## Development workflow
-- `main` is the production/release branch.
-- Feature work is developed on `develop/life-systems-v0.1`.
-- Changes are tested and audited before merge.
-- No personal data is transmitted to external services without explicit user action.
+## Data and privacy
+- Records are stored in IndexedDB, with a localStorage fallback.
+- No account, analytics, remote AI, or server-side personal-data transmission is used.
+- Export a JSON backup before clearing browser data or changing devices.
+- Restoring a backup replaces the current local data after confirmation.
 
-## Status
-Repository initialized. Application implementation has not yet been committed.
+## Core modules
+- Overview dashboard
+- Academy: 20 systems-thinking tools
+- Life assessment
+- Systems mapping studio
+- Experiments and action logs
+- Measurements and review history
+- Settings, JSON backup/restore, CSV export
+
+## Development
+- Production/release branch: `main`
+- Working branch: `develop/life-systems-v0.1`
+- Verify syntax with `node --check app.js`.
+- Check offline behavior and IndexedDB persistence in Chrome DevTools or a mobile browser.

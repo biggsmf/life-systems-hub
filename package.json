@@ -1,0 +1,16 @@
+{
+  "name": "life-systems-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first systems thinking and personal experiment PWA",
+  "scripts": {
+    "check": "node --check app.js",
+    "test": "node --test",
+    "verify": "npm run check && npm test",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}
