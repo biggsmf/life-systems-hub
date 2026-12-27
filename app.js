@@ -36,8 +36,10 @@ async function loadState(){
  try {
   db=await openDB();
   const value=await new Promise((resolve,reject)=>{const req=db.transaction("app","readonly").objectStore("app").get("state");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
-  if(value)state=value;
-  else {try{const raw=localStorage.getItem("life-systems-state");if(raw)state=JSON.parse(raw);}catch{}}
+  let localValue=null;try{const raw=localStorage.getItem("life-systems-state");if(raw)localValue=JSON.parse(raw);}catch{}
+  if(value&&localValue){state=new Date(localValue.updatedAt||0)>new Date(value.updatedAt||0)?localValue:value;}
+  else if(value)state=value;
+  else if(localValue)state=localValue;
   await persist();
  } catch(e) {
   console.warn("IndexedDB unavailable; using local storage",e);
