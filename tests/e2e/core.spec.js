@@ -87,7 +87,7 @@ test("measurement entries produce a trend chart", async ({ page }) => {
   await page.locator("#measurementForm input[name=unit]").fill("out of 10");
   await page.getByRole("button",{name:"Save measurement"}).click();
   await expect(page.getByRole("status")).toContainText("Saved to this device.");
-  await expect(page.getByText("Energy",{exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Energy"})).toBeVisible();
   await expect(page.locator('svg[aria-label^="Trend for"]')).toBeVisible();
 });
 
