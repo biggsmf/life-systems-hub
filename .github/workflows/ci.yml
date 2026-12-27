@@ -6,13 +6,14 @@ on:
     branches: ["main"]
   workflow_dispatch:
 concurrency:
-  group: life-systems-ci
+  group: life-systems-ci-final
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
