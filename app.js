@@ -32,8 +32,29 @@ let state = initialState;
 let db = null;
 const clone = x => JSON.parse(JSON.stringify(x));
 function openDB(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window))return reject(Error("IndexedDB unavailable"));const req=indexedDB.open("life-systems-db",1);req.onupgradeneeded=()=>req.result.createObjectStore("app");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
-async function loadState(){try{db=await openDB();const value=await new Promise((resolve,reject)=>{const req=db.transaction("app","readonly").objectStore("app").get("state");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});if(value)state=value;else await persist();}catch(e){try{const raw=localStorage.getItem("life-systems-state");if(raw)state=JSON.parse(raw);}catch{} }document.body.classList.toggle("light",state.profile.theme==="light");}
-async function persist(){state.updatedAt=new Date().toISOString();if(db){await new Promise((resolve,reject)=>{const tx=db.transaction("app","readwrite");tx.objectStore("app").put(state,"state");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}else localStorage.setItem("life-systems-state",JSON.stringify(state));}
+async function loadState(){
+ try {
+  db=await openDB();
+  const value=await new Promise((resolve,reject)=>{const req=db.transaction("app","readonly").objectStore("app").get("state");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+  if(value)state=value;
+  else {try{const raw=localStorage.getItem("life-systems-state");if(raw)state=JSON.parse(raw);}catch{}}
+  await persist();
+ } catch(e) {
+  console.warn("IndexedDB unavailable; using local storage",e);
+  db=null;
+  try{const raw=localStorage.getItem("life-systems-state");if(raw)state=JSON.parse(raw);}catch{}
+ }
+ document.body.classList.toggle("light",state.profile.theme==="light");
+}
+async function persist(){
+ state.updatedAt=new Date().toISOString();
+ try{localStorage.setItem("life-systems-state",JSON.stringify(state));}catch(e){console.warn("Local backup mirror unavailable",e);}
+ if(db){
+  try{await new Promise((resolve,reject)=>{const tx=db.transaction("app","readwrite");tx.objectStore("app").put(state,"state");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Storage transaction aborted"));});return;}
+  catch(e){console.warn("IndexedDB write failed; switching to local storage",e);db=null;}
+ }
+ try{localStorage.setItem("life-systems-state",JSON.stringify(state));}catch(e){console.error("Could not persist LIFE SYSTEMS data",e);throw e;}
+}
 let toastTimer;
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400);}
 const completedCount=()=>Object.values(state.lessons).filter(Boolean).length;
