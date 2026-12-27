@@ -8,7 +8,7 @@ http.createServer(async (req,res)=>{
   try {
     const pathname = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
     const target = path.resolve(root, "." + pathname);
-    if (!target.startsWith(root + path.sep) && target !== path.join(root,"index.html")) throw new Error("invalid path");
+    if (target !== root && !target.startsWith(root + path.sep)) throw new Error("invalid path");
     const file = await readFile(target === root ? path.join(root,"index.html") : target);
     res.writeHead(200,{"Content-Type":types[path.extname(target)]||"application/octet-stream","Cache-Control":"no-store"});
     res.end(file);
