@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await page.waitForTimeout(450);
   const welcome = page.getByRole("dialog");
   if (await welcome.isVisible().catch(()=>false)) {
     await page.getByRole("button",{name:"Let's begin"}).click();
