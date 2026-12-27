@@ -21,26 +21,42 @@ test("academy completion persists after reload", async ({ page }) => {
   await expect(page.locator(".lesson-card").first()).toContainText("Complete");
 });
 
-test("assessment, map SVG, experiment, and measurement workflows save", async ({ page }) => {
-  test.setTimeout(60000);
+test("assessment record saves to local backup and survives reload", async ({ page }) => {
   await page.goto("/#assessment");
   await page.getByRole("button",{name:/Add situation/}).click();
-  await page.locator("#problemForm input[name=title]").fill("Evening work spills into rest");
-  await page.locator("#problemForm textarea[name=description]").fill("Three evenings this week.");
+  await page.locator("#problemForm input[name=title]").fill("Persistence check");
+  await page.locator("#problemForm textarea[name=description]").fill("A recurring observation.");
   await page.getByRole("button",{name:"Save situation"}).click();
   await expect(page.getByRole("status")).toContainText("Saved to this device.");
-  await expect(page.getByText("Evening work spills into rest")).toBeVisible();
+  await expect(page.getByText("Persistence check")).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("life-systems-state")));
+  expect(saved.problems.some(p => p.title === "Persistence check")).toBe(true);
+  await page.reload();
+  await page.goto("/#assessment");
+  await expect(page.getByText("Persistence check")).toBeVisible();
+  await page.goto("/#settings");
+  const downloadPromise=page.waitForEvent("download");
+  await page.getByRole("button",{name:/Export full backup/}).click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toContain("life-systems-backup");
+});
 
+test("map studio saves nodes, links, and renders interactive SVG", async ({ page }) => {
   await page.goto("/#maps");
   await page.getByRole("button",{name:/New map/}).click();
   await page.locator("#mapForm input[name=title]").fill("Energy and workload");
-  await page.locator("#mapForm textarea[name=nodes]").fill("Available time\nEnergy");
-  await page.locator("#mapForm textarea[name=links]").fill("Available time -> Energy: more rest may raise energy");
+  await page.locator("#mapForm textarea[name=nodes]").fill("Stock: Energy\nFlow: Recovery rate\nVariable: Workload");
+  await page.locator("#mapForm textarea[name=links]").fill("Energy -> Recovery rate: more energy may support recovery");
   await page.getByRole("button",{name:"Save map"}).click();
   await expect(page.getByRole("status")).toContainText("Saved to this device.");
   await page.getByRole("button",{name:"Open"}).click();
-  await expect(page.locator("svg[aria-label^='System map']")).toBeVisible();
+  const diagram=page.locator("svg[aria-label^='System map']");
+  await expect(diagram).toBeVisible();
+  await expect(diagram).toContainText("STOCK");
+  await expect(diagram).toContainText("FLOW");
+});
 
+test("experiment actions and evidence reviews save", async ({ page }) => {
   await page.goto("/#projects");
   await page.getByRole("button",{name:/Design experiment/}).click();
   await page.locator("#projectForm input[name=title]").fill("Protect one recovery block");
@@ -58,7 +74,12 @@ test("assessment, map SVG, experiment, and measurement workflows save", async ({
   await page.locator("#reviewForm textarea[name=learning]").fill("Keep the test small and repeat for another week.");
   await page.getByRole("button",{name:"Save review"}).click();
   await expect(page.getByRole("status")).toContainText("Saved to this device.");
+  await page.goto("/#measurements");
+  await expect(page.getByText("Review history")).toBeVisible();
+  await expect(page.getByText("Energy felt steadier on two evenings.")).toBeVisible();
+});
 
+test("measurement entries produce a trend chart", async ({ page }) => {
   await page.goto("/#measurements");
   await page.getByRole("button",{name:/Log measurement/}).click();
   await page.locator("#measurementForm input[name=name]").fill("Energy");
@@ -68,22 +89,6 @@ test("assessment, map SVG, experiment, and measurement workflows save", async ({
   await expect(page.getByRole("status")).toContainText("Saved to this device.");
   await expect(page.getByText("Energy",{exact:true})).toBeVisible();
   await expect(page.locator('svg[aria-label^="Trend for"]')).toBeVisible();
-  await expect(page.getByText("Review history")).toBeVisible();
-});
-
-test("backup export is available and local records survive refresh", async ({ page }) => {
-  await page.goto("/#assessment");
-  await page.getByRole("button",{name:/Add situation/}).click();
-  await page.locator("#problemForm input[name=title]").fill("Persistence check");
-  await page.getByRole("button",{name:"Save situation"}).click();
-  await page.reload();
-  await page.goto("/#assessment");
-  await expect(page.getByText("Persistence check")).toBeVisible();
-  await page.goto("/#settings");
-  const downloadPromise=page.waitForEvent("download");
-  await page.getByRole("button",{name:/Export full backup/}).click();
-  const download=await downloadPromise;
-  expect(download.suggestedFilename()).toContain("life-systems-backup");
 });
 
 test("mobile menu opens and navigation closes it", async ({ page }) => {
