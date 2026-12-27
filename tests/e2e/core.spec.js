@@ -80,7 +80,7 @@ test("mobile menu opens and navigation closes it", async ({ page }) => {
 
 test("app shell remains available after going offline", async ({ page, context }) => {
   await page.goto("/");
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
   await page.reload();
   await context.setOffline(true);
   await page.reload();
