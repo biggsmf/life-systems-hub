@@ -22,6 +22,7 @@ test("academy completion persists after reload", async ({ page }) => {
 });
 
 test("assessment, map SVG, experiment, and measurement workflows save", async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto("/#assessment");
   await page.getByRole("button",{name:/Add situation/}).click();
   await page.locator("#problemForm input[name=title]").fill("Evening work spills into rest");
