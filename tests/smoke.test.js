@@ -37,3 +37,20 @@ test("manifest is installable and names the application", () => {
 test("app styling does not depend on third-party font downloads", () => {
   assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 });
+
+test("capstone protocol persists the four required systems questions", () => {
+  for (const field of ["stock", "loop", "delay", "leverage", "evidence", "reviewDate"]) {
+    assert.ok(app.includes('name="' + field + '"'), `missing protocol field: ${field}`);
+  }
+  assert.ok(app.includes("state.protocol="));
+});
+test("import validation and modal/menu interactions have defensive checks", () => {
+  assert.ok(app.includes('e.target!==el'), "modal closes only when backdrop itself is clicked");
+  assert.ok(app.includes('Array.isArray(data[k])'), "backup arrays are validated");
+  assert.equal((app.match(/addEventListener\("click",\(\)=>\$\("#sidebar"\)\.classList\.toggle\("open"\)\)/g)||[]).length, 0);
+});
+test("CSP blocks remote scripts, fonts, and arbitrary connections", () => {
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /script-src 'self'/);
+  assert.match(html, /connect-src 'self'/);
+});
